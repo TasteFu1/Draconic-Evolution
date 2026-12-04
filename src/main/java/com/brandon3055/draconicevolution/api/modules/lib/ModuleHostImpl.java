@@ -207,15 +207,16 @@ public class ModuleHostImpl implements ModuleHost, PropertyProvider {
 
     @Override
     public UUID getIdentity() {
-        // Upstream #2040: no random id until one is needed. Fresh items share UNSET_IDENTITY, so identical crafted
-        // items (e.g. from AE2 automation) still stack; the module/config menus already give duplicates their own id
-        // when opened (IdentityProvider.resolveDuplicateIdentities), which is then saved.
+        // Upstream #2040: no random id until one is needed. Fresh items share UNSET_IDENTITY, so identical
+        // crafted items (e.g. from AE2 automation) still stack. Opening the module/config menu gives every unset or
+        // duplicate host in the inventory its own id (IdentityProvider.resolveDuplicateIdentities), which is saved.
         return identity == null ? UNSET_IDENTITY : identity;
     }
 
     @Override
     public void regenIdentity() {
         identity = UUID.randomUUID();
+        markDirty();
     }
 
     @Override
