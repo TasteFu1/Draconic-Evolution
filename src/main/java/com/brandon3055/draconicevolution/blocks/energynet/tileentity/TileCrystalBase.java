@@ -349,7 +349,15 @@ public abstract class TileCrystalBase extends TileBCore implements ITilePlaceLis
 
     @Override
     public int maxLinkRange() {
-        switch (getTier()) {
+        return linkRangeForTier(getTier());
+    }
+
+    /**
+     * Link range in blocks for a crystal tier (0 Draconium, 1 Wyvern, 2 Draconic).
+     * The item tooltip uses this too, so it always matches the real range.
+     */
+    public static int linkRangeForTier(int tier) {
+        switch (tier) {
             case 0:
                 return 32;
             case 1:
