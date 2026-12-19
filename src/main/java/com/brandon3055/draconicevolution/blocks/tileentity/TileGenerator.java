@@ -153,7 +153,7 @@ public class TileGenerator extends TileBCore implements IRSSwitchable, MenuProvi
         boolean last = active.get();
         active.set(fuelRemaining.get() > 0 && opStorage.getOPStored() < opStorage.getMaxOPStored() && isTileEnabled());
         if (active.get() != last) {
-            level.setBlockAndUpdate(worldPosition, level.getBlockState(worldPosition).setValue(Generator.ACTIVE, active.get()));
+            if (level.getBlockState(worldPosition).hasProperty(Generator.ACTIVE)) level.setBlockAndUpdate(worldPosition, level.getBlockState(worldPosition).setValue(Generator.ACTIVE, active.get()));
         }
 
         opStorage.modifyEnergyStored(-sendEnergyToAll(opStorage.maxExtract(), opStorage.getOPStored()));
@@ -231,6 +231,10 @@ public class TileGenerator extends TileBCore implements IRSSwitchable, MenuProvi
             return;
         }
         RandomSource rand = level.getRandom();
+        // With generatorFewerParticles on, only in view, fewer far away, and a shared budget a tick.
+        if (!com.brandon3055.draconicevolution.client.sound.GeneratorGroups.rollParticles(this, rand)) {
+            return;
+        }
 
         double p = 0.0625;
         if (rand.nextInt(17 - (mode.get().index * 4)) == 0) {

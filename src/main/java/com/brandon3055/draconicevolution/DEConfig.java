@@ -380,8 +380,13 @@ public class DEConfig {
 //    public static boolean crystalShaders;
 //    public static boolean reactorShaders;
     public static boolean guardianShaders;
+    public static boolean blockEffectRendering;
     //    public static boolean otherShaders;
     public static boolean itemDislocatorSound;
+    /** Generator smoke and flames only in view, fewer far away, a shared budget a tick. */
+    public static boolean generatorFewerParticles = true;
+    /** Nearby working generators share one looping sound. */
+    public static boolean generatorSharedSound = true;
 
     private static void loadClient() {
         clientTag = config.getCategory("Client");
@@ -407,6 +412,11 @@ public class DEConfig {
                 .setComment("Set this to false to disable chaos guardian shaders. (May visually break some stuff but could be useful if you are experiencing gl crashes.)")
                 .setDefaultBoolean(true)
                 .onSync((tag, type) -> guardianShaders = tag.getBoolean());
+        clientTag.getValue("blockEffectRendering")
+                .setComment("Set this to false to stop rendering the energy core (shell, stabilizer orbs, beams), energy pylon spheres and reactor effects. "
+                        + "The blocks keep working; only their visuals are hidden. A safety switch for the unofficial 26.1.2 port if these render wrong or crash your graphics.")
+                .setDefaultBoolean(true)
+                .onSync((tag, type) -> blockEffectRendering = tag.getBoolean());
 //        clientTag.getValue("otherShaders")
 //                .setComment("Set this to false to disable all other shaders.")
 //                .setDefaultBoolean(true)
@@ -443,6 +453,18 @@ public class DEConfig {
                 .setComment("Enable / Disable item dislocator pickup sound")
                 .setDefaultBoolean(true)
                 .onSync((tag, type) -> itemDislocatorSound = tag.getBoolean());
+        clientTag.getValue("generatorFewerParticles")
+                .setComment("Generators make their smoke and flame particles only when in front of you, half as many from 8 to 16 blocks, "
+                        + "and at most 16 particle rolls a tick for all generators together. One generator close by looks the same. "
+                        + "Set false for a particle roll from every working generator within 16 blocks every tick, as before.")
+                .setDefaultBoolean(true)
+                .onSync((tag, type) -> generatorFewerParticles = tag.getBoolean());
+        clientTag.getValue("generatorSharedSound")
+                .setComment("Working generators in the same 8x8x8 block area share one running sound instead of one each. "
+                        + "A big generator room sounds quieter and plays a few sounds instead of hundreds. "
+                        + "Set false for one sound per working generator, as before.")
+                .setDefaultBoolean(true)
+                .onSync((tag, type) -> generatorSharedSound = tag.getBoolean());
     }
 
     //Common properties
